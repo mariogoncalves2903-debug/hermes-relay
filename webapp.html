@@ -12,7 +12,13 @@ fetch('webapp.json?_=' + Date.now(), {cache: 'no-store'})
     if (!d.url) throw new Error('no url in webapp.json');
     document.getElementById('go').href = d.url;
     document.getElementById('msg').textContent = 'Opening ' + d.url + '…';
-    location.replace(d.url);
+    // Don't redirect if URL is same as current page (prevents redirect loop)
+    if (d.url !== window.location.href && !d.url.startsWith(window.location.origin)) {
+      location.replace(d.url);
+    } else {
+      document.getElementById('msg').textContent = 'Hermes Web access is available at ' + d.url;
+      document.getElementById('go').style.display = 'inline-block';
+    }
   })
   .catch(function (e) {
     document.getElementById('msg').textContent = 'Could not read the live tunnel URL: ' + e.message;
